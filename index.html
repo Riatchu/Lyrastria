@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- CSP: scripts only from self; no inline script. Add your Supabase/Firestore/R2 hosts to connect-src when going live. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://images-api.nasa.gov; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Lyrastria — Space Observatory</title>
+<meta name="theme-color" content="#000000"><meta property="og:title" content="Lyrastria — Space Observatory"><meta property="og:image" content="hero-poster.png"><meta name="description" content="Lyrastria is a modern space observatory for live space views, solar-system exploration, astronomy facts and a custom mission identity.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="style.css">
+</head><body>
+<a class="skip" href="#top">Skip to content</a>
+<noscript><p class="noscript">Lyrastria needs JavaScript to draw the sky map, simulator and gallery.</p></noscript>
+<canvas id="bg" aria-hidden="true"></canvas>
+<header><div class="wrap"><nav aria-label="Primary">
+  <a class="brand" href="#/"><span class="saturn-logo" aria-hidden="true"><img src="favicon.svg" alt="" /></span>Lyrastria</a>
+  <button class="btn pri" id="authBtn">Log in</button>
+  <button class="btn" id="burger" aria-label="Menu" aria-expanded="false">Menu</button>
+  <ul class="links" id="links">
+    <li><a href="#/constellations">Constellations</a></li><li><a href="#/simulator">Simulator</a></li><li><a href="#/gallery">Gallery</a></li>
+    <li><a href="#/astronaut">Mission identity</a></li><li><a href="#/facts">Space facts</a></li><li><a href="#/store">Store</a></li><li><a href="#/ideas">Ideas</a></li><li><a href="#/help">Help</a></li>
+  </ul>
+  <button class="btn" id="kbd" title="Search (Ctrl/Cmd + K)">Search</button>
+</nav></div></header>
+
+<main id="top">
+<section id="home" class="view"><div class="wrap">
+  <div class="hero2"><div><h1>Lyrastria<br><span class="hero-sub">Explore the universe.</span></h1>
+  <p>A quiet place to explore our Solar System, discover the night sky, watch Earth from orbit, and build your own mission identity.</p>
+  <div class="row hero-actions"><a class="btn pri" href="#/constellations">Open star atlas</a><a class="btn" href="#/facts">Browse facts</a></div></div>
+  <div><img class="hero-img" src="orbit-loop.gif" width="480" height="480" alt="Animated top-down view of the inner planets orbiting the Sun" decoding="async" fetchpriority="low"><div class="panel home-clock"><h3>Observatory clock</h3><p class="mono clk" id="clk"></p><p class="mut">UTC · Julian date · Greenwich sidereal time</p></div></div></div>
+  <div class="live-section panel"><div class="live-heading"><div><span class="live-dot"></span><span class="eyebrow">Live from orbit</span><h2>Earth from orbit</h2><p>Live orbital camera stream. Autoplay is muted; if the feed is interrupted, the provider may show a signal-loss screen or recorded coverage.</p></div><a class="btn" href="https://www.nasa.gov/live/" target="_blank" rel="noopener">NASA live schedule ↗</a></div><div class="live-player" id="livePlayer"><button class="live-start" id="liveStart" aria-label="Start NASA live ISS video"><span>▶</span><strong>Start live video</strong><small>Click to load the NASA stream</small></button></div><p class="source-credit">Video source: NASA · <a href="https://www.nasa.gov/live/" target="_blank" rel="noopener">NASA Live</a> · <a href="https://www.youtube.com/watch?v=ROboUHfPUrU" target="_blank" rel="noopener">NASA official live HD stream</a></p></div>
+  <h2 class="section-title">Explore</h2>
+  <div class="grid portals">
+   <a class="panel card portal" href="#/constellations"><h3>Constellations</h3><p>Chart all 88 constellations — Orion, Cassiopeia, Lyra and more — at true sky positions.</p></a>
+   <a class="panel card portal" href="#/simulator"><h3>Simulator</h3><p>Eight planets placed from NASA/JPL orbital elements. Change the date, speed and zoom.</p></a>
+   <a class="panel card portal" href="#/gallery"><h3>Gallery</h3><p>Real space photographs, each with a short note on exactly what it shows.</p></a>
+   <a class="panel card portal" href="#/facts"><h3>Encyclopedia</h3><p>Comets, asteroids, stars, exoplanets and cosmology with search and comparison.</p></a><a class="panel card portal" href="#/ideas"><h3>Ideas</h3><p>Member-only idea notebook. Sign in to access free ideas and saved entries.</p></a>
+   <a class="panel card portal" href="#/astronaut"><h3>Mission identity</h3><p>Configure a suit, visor, patch and lighting, then export it.</p></a><a class="panel card portal" href="#/store"><h3>Mission collectibles</h3><p>Unlock space-themed patches, stickers and badges with demo Star Credits.</p></a>
+   
+  </div>
+  <h2 class="section-title">Featured fact</h2><div class="panel" id="homeFact"></div>
+  <p class="home-contact"><a href="#/contact">Contact mission control</a></p>
+</div></section>
+
+<section id="sky" class="view" hidden><div class="wrap">
+  <h2>Sky map &amp; constellation explorer</h2>
+  <p class="lead">Pick any of the 88 constellations to see its brightest stars at true J2000 positions, with north up and east to the left, as in the real sky. Long figures such as Hydra and Eridanus show their principal stars.</p>
+  <div class="tools sky-tools"><select id="skyZ" aria-label="Constellation"></select></div>
+  <div class="stage"><canvas id="skyCanvas" class="map" role="img" aria-label="Star chart of the selected constellation, north up, east left"></canvas></div>
+  <div class="panel"><h3 id="loreT">Constellation</h3><p id="lore" class="mut"></p><p id="atlasStatus" class="source-credit">Loading constellation chart sources…</p></div>
+</div></section>
+
+<section id="solar" class="view" hidden><div class="wrap">
+  <h2>Solar system simulator</h2>
+  <p class="lead">Planet positions are computed from NASA/JPL approximate orbital elements (valid 1800–2050). Drag to pan, pinch or use the buttons to zoom, and tap any body for live data.</p>
+  <div class="panel sim-controls">
+   <div class="sim-tools">
+    <label>Time rate<select id="simRate"><option value="86400">1 day / second</option><option value="2592000" selected>30 days / second</option><option value="31557600">1 year / second</option><option value="315576000">10 years / second</option></select></label>
+    <label>Distance scale<select id="simScale"><option value="log">Compressed (all planets visible)</option><option value="linear">True linear (AU)</option></select></label>
+    <label>Date (1800–2050)<input id="simDateIn" type="date" min="1800-01-01" max="2050-12-31"></label>
+   </div>
+   <div class="sim-buttons">
+    <button class="btn pri" id="simPlay" type="button" aria-pressed="false">Pause</button>
+    <button class="btn" id="simIn" type="button" aria-label="Zoom in">Zoom +</button><button class="btn" id="simOut" type="button" aria-label="Zoom out">Zoom −</button>
+    <button class="btn" id="todayBtn" type="button">Today</button><button class="btn" id="simReset" type="button">Reset view</button>
+   </div>
+   <p class="sim-note">Simulated time: <b class="mono" id="simDate"></b></p></div>
+  <canvas id="solCanvas" class="map" role="img" aria-label="Top-down animated map of the eight planets on their orbits" tabindex="0"></canvas>
+  <div class="pick-row" id="simList" role="group" aria-label="Choose a body"></div>
+  <div class="panel" id="solInfo" aria-live="polite"></div>
+  <p class="source-credit">Method: Kepler’s equation solved each frame. Accurate to arc-minutes for planet positions in this range; not for observation planning. Moons are not modelled. Compressed scale bends distances, never angles.</p>
+</div></section>
+
+<section id="gallery" class="view" hidden><div class="wrap">
+  <h2>Deep-space gallery</h2>
+  <p class="lead">Real space photographs. Each one says exactly what it shows; tap a picture to see it larger.</p>
+  <div class="grid" id="galGrid" aria-live="polite"></div>
+</div></section>
+
+<section id="avatar" class="view" hidden><div class="wrap">
+  <h2>Mission identity studio</h2><p class="lead">Build your own astronaut. Change the suit, visor, patch, flag, pose and backdrop, then save it or export a PNG.</p>
+  <div class="split identity-layout">
+    <div class="panel identity-preview"><div id="astro" class="astro-photo-wrap"><div id="astroView"></div></div><p id="characterCaption" class="character-caption" aria-live="polite"></p></div>
+    <div class="panel identity-controls"><div class="identity-grid">
+      <label>Callsign<input id="aName" maxlength="18" autocomplete="off"></label>
+      <label>Mission patch text<input id="aPatch" maxlength="6" autocomplete="off" placeholder="e.g. LYRA"></label>
+      <div class="fieldset"><span class="lbl">Suit color</span><div class="sw-row" id="suitSw"></div><label class="inline">Custom <input type="color" id="aSuitC" aria-label="Custom suit color"></label></div>
+      <div class="fieldset"><span class="lbl">Accent color</span><div class="sw-row" id="accSw"></div><label class="inline">Custom <input type="color" id="aAccC" aria-label="Custom accent color"></label></div>
+      <label>Visor<select id="aVisor"><option value="gold">Gold reflective</option><option value="tint">Dark tinted</option><option value="clear">Clear</option><option value="blue">Blue reflective</option><option value="rose">Rose</option></select></label>
+      <label>Pose<select id="aPose"><option value="stand">Standing</option><option value="wave">Waving</option><option value="salute">Salute</option></select></label>
+      <label>Flag<select id="aFlag"><option value="ph">Philippines</option><option value="us">United States</option><option value="eu">European Union</option><option value="jp">Japan</option><option value="un">United Nations</option><option value="none">No flag</option></select></label>
+      <label>Backpack<select id="aPack"><option value="standard">Standard</option><option value="slim">Slim</option><option value="none">None</option></select></label>
+      <label>Backdrop<select id="aBg"><option value="space">Deep space</option><option value="nebula">Nebula</option><option value="earth">Earth horizon</option><option value="plain">Plain</option></select></label>
+    </div><div class="identity-toggles"><label><input type="checkbox" id="aLamp"> Helmet lamp</label><label><input type="checkbox" id="aHud"> Chest HUD</label></div>
+    <div class="identity-actions"><button class="btn pri" id="aSave" type="button">Save design</button><button class="btn" id="aPng" type="button">Export PNG</button><button class="btn" id="aRand" type="button">Randomize</button><button class="btn" id="aReset" type="button">Reset</button></div><p id="identityMsg" class="mut" aria-live="polite"></p></div>
+  </div>
+</div></section>
+<section id="store" class="view" hidden><div class="wrap">
+  <h2>Collectibles store</h2>
+  <p class="lead">Collectibles priced in Philippine pesos (PHP), using a fixed demo display conversion of ₱58.20 per US$1. GCash, Maya and credits are demo checkout options only; no real payment is processed.</p>
+  <div class="panel lock" id="storeLock"><h3>Log in to browse the collection</h3><p class="mut lock-note">New accounts start with 500 Star Credits. Purchases are demo-only; no live payment integration is connected.</p><button class="btn pri" data-auth>Log in or sign up</button></div>
+  <div id="storeApp" hidden>
+    <div class="panel store-toolbar"><span>Balance: <b class="mono gold-text" id="bal"></b></span><button class="btn" id="daily">Claim 50 daily credits</button><button class="btn" id="txnBtn">Transaction history</button><button class="btn gold" id="cartBtn">Cart (0)</button></div>
+    <div class="grid" id="shop"></div>
+  </div>
+</div></section>
+
+<section id="facts" class="view" hidden><div class="wrap">
+  <h2>Astronomical encyclopedia</h2><p class="lead">Comets, asteroids, stars, exoplanets, nebulae and cosmology. Entries are stored in the document database and read back through it.</p>
+  <div class="tools"><input id="fQ" type="search" placeholder="Search: tail, Bennu, red giant…" aria-label="Search facts"><select id="fC" aria-label="Category"></select><button class="btn" id="fCmp" disabled>Compare selected (0)</button></div>
+  <div class="grid" id="fGrid"></div></div></section>
+
+<section id="ideas" class="view" hidden><div class="wrap"><h2>Ideas notebook</h2><p class="lead">Sign in to save your ideas. If the server is not running, local demo mode can still be used in this browser.</p><div id="ideasGate" class="panel"><form id="serverAuth"><label for="ideasEmail">Email</label><input id="ideasEmail" type="email" name="email" required><label for="ideasPassword">Password</label><input id="ideasPassword" type="password" name="password" minlength="8" required><div class="row"><button class="btn pri" type="submit">Sign in</button><button class="btn" type="button" id="serverRegister">Create guest account</button></div><p id="ideasError" class="err" role="alert"></p></form></div><div id="ideasContent" hidden><div class="panel ideas-tools"><p id="ideasStatus"></p><button class="btn" id="ideasLogout">Log out</button></div><form class="panel" id="ideaSubmit"><h3>Save your own idea</h3><label for="ideaTitle">Title</label><input id="ideaTitle" maxlength="100" required placeholder="Idea title"><label for="ideaDescription">Details</label><textarea id="ideaDescription" maxlength="1200" required placeholder="Describe your space idea…"></textarea><button class="btn pri" type="submit">Save idea</button><p class="err" id="ideaSubmitError" role="alert"></p></form><div class="grid" id="ideasList"></div></div></div></section>
+<section id="socials" class="view" hidden><div class="wrap">
+  <h2>Socials</h2><p class="lead">Connect with Lyrastria or contact us directly by email.</p><div class="panel socials-note"><h3>Email</h3><p><a href="mailto:not0isaw@gmail.com">not0isaw@gmail.com</a></p></div>
+  <div class="social-grid">
+    <article class="panel social-card"><div class="social-icon">◎</div><h3>Instagram</h3><p>Add your Instagram profile here.</p><button class="btn social-placeholder" type="button" data-social="instagram">Set Instagram link</button></article>
+    <article class="panel social-card"><div class="social-icon">▶</div><h3>YouTube</h3><p>Add your YouTube channel here.</p><button class="btn social-placeholder" type="button" data-social="youtube">Set YouTube link</button></article>
+    <article class="panel social-card"><div class="social-icon">𝕏</div><h3>X / Twitter</h3><p>Add your X profile here.</p><button class="btn social-placeholder" type="button" data-social="x">Set X link</button></article>
+    <article class="panel social-card"><div class="social-icon">✦</div><h3>Other</h3><p>Add another social platform here.</p><button class="btn social-placeholder" type="button" data-social="other">Set other link</button></article>
+  </div>
+</div></section>
+<section id="help" class="view" hidden><div class="wrap">
+  <div class="help-head"><h2>Help &amp; support</h2><button class="btn help-close" id="helpClose" type="button" aria-label="Close help and go back">✕ Close help</button></div><p class="lead">Find a quick answer below. If it doesn’t help, <a href="#/contact">send us a message</a> and we’ll reply within 2 business days.</p>
+  <div class="help-list">
+   <details class="panel"><summary>How do I add items and use the cart?</summary><p>Log in, open Store, choose Add to cart on an item, then open Cart. Remove unwanted items there. Checkout is a demo: Star Credits are deducted only for credit checkout; GCash, Maya and card selections are mock options and do not take payments.</p></details>
+   
+   <details class="panel"><summary>How do I use the simulator?</summary><p>Choose a date (or press Today), pick a speed, drag to pan, scroll or use Zoom +/− to zoom, and select a planet name for its live distance and position.</p></details>
+   <details class="panel"><summary>Which constellations can I view?</summary><p>All 88 IAU constellations. Pick one from the dropdown on the Constellations page; north is up and east is to the left, as in the real sky.</p></details>
+   <details class="panel"><summary>How accurate is the simulator?</summary><p>It uses NASA/JPL approximate planet elements for 1800–2050. It is excellent for learning, but not for pointing a telescope; use JPL Horizons for that.</p></details>
+   <details class="panel"><summary>How do I customize my astronaut?</summary><p>Open Mission identity. Change colors with the swatches or the custom picker, then Save (stored in your browser) or Export PNG.</p></details>
+   <details class="panel"><summary>Is my data safe?</summary><p>Passwords are salted and hashed in this demo, sessions are browser-local, and forms are rate-limited. We store only what you submit: your account email, ideas and contact messages. No ads or trackers. Ask us to delete your data any time.</p></details>
+   <details class="panel"><summary>Keyboard and screen-reader use</summary><p>Every control works with Tab, Enter and Space. Press Ctrl/Cmd + K to search. Charts have text descriptions.</p></details>
+  </div>
+  <div class="panel help-contact"><h3>Still need help?</h3><p>Email <a class="js-mail" href="mailto:not0isaw@gmail.com">not0isaw@gmail.com</a> · Replies within 2 business days · <a href="#/contact">Use the contact form</a></p></div>
+</div></section>
+<section id="contact" class="view" hidden><div class="wrap">
+  <h2>Mission control contact</h2>
+  <p class="lead">Questions, collaboration or a broken star? Send a transmission.</p>
+  <div class="split split-even">
+    <form class="panel" id="cForm" novalidate><label class="trap" aria-hidden="true">Leave this field empty<input id="contactTrap" name="website" tabindex="-1" autocomplete="off"></label>
+      <label for="cN">Name</label><input id="cN" name="n" autocomplete="name" maxlength="80" required>
+      <label for="cE">Email</label><input id="cE" name="e" type="email" autocomplete="email" maxlength="120" required>
+      <label for="cM">Message</label><textarea id="cM" name="m" maxlength="1500" required></textarea>
+      <div class="err" id="cErr" role="alert"></div><button class="btn pri" type="submit">Send transmission</button>
+    </form>
+    <div class="panel"><h3>Where to find us</h3><p class="contact-mail">Email: <a class="js-mail" href="mailto:not0isaw@gmail.com">not0isaw@gmail.com</a></p><p class="mono mut small js-hq"></p>
+    <div class="chips" id="soc"></div></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><div><strong class="footer-brand">Lyrastria</strong><p>Space exploration, orbital views, astronomy and imagination.</p></div><div><b>Explore</b><p><a href="#/simulator">Solar system</a> · <a href="#/gallery">Gallery</a> · <a href="#/astronaut">Mission identity</a> · <a href="#/store">Store</a></p></div><div><b>Connect</b><p><a href="#/socials">Socials &amp; community</a> · <a href="#/contact">Contact</a></p><p><span class="live-dot offline" id="statusDot"></span><span id="stat">Offline · log in to connect</span></p></div></div></footer>
+
+
+
+<dialog id="authD"><form id="authF" novalidate><input type="hidden" name="csrf"><h2 id="authT">Log in</h2>
+  <button class="btn wide-btn" type="button" id="oauth">Continue with Google (demo)</button>
+  <label for="aE">Email</label><input id="aE" type="email" autocomplete="email" required>
+  <label for="aP">Password (8+ characters)</label><input id="aP" type="password" autocomplete="current-password" minlength="8" required>
+  <div class="err" id="authErr" role="alert"></div>
+  <div class="row"><button class="btn pri" type="submit" id="authGo">Log in</button><button class="btn" type="button" id="authSw">Create account</button><button class="btn" type="button" data-close>Cancel</button></div></form></dialog>
+
+
+
+<dialog id="cartD"><h2>Cart</h2><div id="cartL"></div><div class="cart-pay"><label class="sr-only">Payment method<select id="payM"><option value="credits">Star Credits</option><option value="gcash">GCash · demo</option><option value="maya">Maya · demo</option><option value="card">Visa / Mastercard · demo</option></select></label><div id="paymentMarks" class="payment-logos" role="radiogroup" aria-label="Choose a payment method">
+<button type="button" class="pay-opt pay-credits" role="radio" aria-checked="true" data-pay="credits" aria-label="Star Credits"><svg viewBox="0 0 120 40" aria-hidden="true"><path d="M20 6l4.2 8.6 9.5 1.4-6.9 6.7 1.6 9.5L20 27.8l-8.5 4.4 1.6-9.5-6.9-6.7 9.5-1.4z" fill="#f4bd66"/><text x="42" y="26" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="700" fill="#f4bd66">Credits</text></svg><small>Star Credits</small></button>
+<button type="button" class="pay-opt pay-gcash" role="radio" aria-checked="false" data-pay="gcash" aria-label="GCash"><svg viewBox="0 0 120 40" aria-hidden="true"><circle cx="22" cy="20" r="13" fill="#fff"/><path d="M28.5 16.5A8 8 0 1 0 28 24h-6.5v-4H33a12 12 0 1 1-3.5-8.6z" fill="#007cff"/><text x="40" y="26" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="#fff">GCash</text></svg></button>
+<button type="button" class="pay-opt pay-maya" role="radio" aria-checked="false" data-pay="maya" aria-label="Maya"><svg viewBox="0 0 120 40" aria-hidden="true"><text x="60" y="29" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#fff" letter-spacing="-1">maya</text></svg></button>
+<button type="button" class="pay-opt pay-visa" role="radio" aria-checked="false" data-pay="card-visa" aria-label="Visa"><svg viewBox="0 0 120 40" aria-hidden="true"><text x="60" y="30" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="28" font-weight="900" font-style="italic" fill="#1a1f71" letter-spacing="-1">VISA</text></svg></button>
+<button type="button" class="pay-opt pay-mc" role="radio" aria-checked="false" data-pay="card-mc" aria-label="Mastercard"><svg viewBox="0 0 120 40" aria-hidden="true"><defs><clipPath id="mcL"><circle cx="50" cy="20" r="14"/></clipPath></defs><circle cx="50" cy="20" r="14" fill="#eb001b"/><circle cx="70" cy="20" r="14" fill="#f79e1b"/><circle cx="70" cy="20" r="14" fill="#ff5f00" clip-path="url(#mcL)"/></svg></button>
+</div><p id="payInfo" aria-live="polite"></p><p class="mut payment-warning">Demo checkout only. These payment buttons do not charge a card.</p></div>
+  <form id="payF" novalidate><input type="hidden" name="csrf"></form>
+  <div class="err" id="payErr" role="alert"></div><div class="row"><button class="btn pri" id="payGo" type="button">Pay</button><button class="btn" data-close>Close</button></div></dialog>
+
+<dialog id="txnD" class="wide"><h2>Transaction history</h2><p class="mut">Demo store records are saved locally in this browser; this is not a real payment processor.</p><div id="txnList"></div><div class="dialog-actions"><button class="btn" data-close>Close</button></div></dialog>
+<dialog id="fD" class="wide"><div id="fDc"></div><div class="dialog-actions"><button class="btn" data-close>Close</button></div></dialog>
+<dialog id="pal"><label for="palQ">Jump to…</label><input id="palQ" autocomplete="off"><ul id="palL"></ul></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="library.js" defer></script><script src="stickers.js" defer></script><script src="script.js" defer></script><script src="atlas-data.js" defer></script><script src="constellation-atlas.js" defer></script><script src="astronaut-studio.js" defer></script><script src="orbits.js" defer></script><script src="simulator.js" defer></script><script src="gallery.js" defer></script><script src="server-client.js" defer></script><script src="facts.js" defer></script><script src="router.js" defer></script><script src="lyrastria-ui.js" defer></script>
+</body></html>

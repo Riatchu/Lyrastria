@@ -1,0 +1,18 @@
+{
+  "name": "lyrastria-space-observatory",
+  "version": "3.1.0",
+  "private": true,
+  "description": "Lyrastria space observatory with server-backed guest and admin sessions",
+  "scripts": {
+    "start": "node server.js",
+    "db:init": "node tools/init_db.js",
+    "validate:atlas": "node tools/validate_atlas.js",
+    "check:links": "python3 tools/check_links.py",
+    "check:a11y-static": "python3 tools/check_accessibility.py",
+    "test:server": "python3 tools/test_server.py",
+    "test": "npm run validate:atlas && npm run check:links && npm run check:a11y-static && npm run test:server"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
