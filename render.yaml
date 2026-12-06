@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: lyrastria
+    runtime: node
+    buildCommand: echo "no build needed"
+    startCommand: node server.js
+    plan: starter
+    disk:
+      name: lyrastria-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: STUFFS_DATA_DIR
+        value: /var/data
+      - key: STUFFS_ADMIN_EMAIL
+        sync: false
+      - key: STUFFS_ADMIN_PASSWORD
+        sync: false

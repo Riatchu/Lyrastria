@@ -1,0 +1,8 @@
+'use strict';
+/* about.js — links and credits shown on the About page (also reused by the admin console). */
+const ABOUT_PAGES=[['Home','#/'],['Constellations','#/constellations'],['Simulator','#/simulator'],['Gallery','#/gallery'],['Mission identity','#/astronaut'],['Space facts (encyclopedia)','#/facts'],['Store','#/store'],['Ideas','#/ideas'],['Socials','#/socials'],['Contact','#/contact'],['Help','#/help']];
+const ABOUT_LINKS=[['NASA Image and Video Library','https://images.nasa.gov/'],['NASA Live schedule','https://www.nasa.gov/live/'],['NASA official live HD stream (Earth from orbit)','https://www.youtube.com/watch?v=ROboUHfPUrU'],['NASA/JPL approximate planet positions (simulator)','https://ssd.jpl.nasa.gov/planets/approx_pos.html'],['JPL Horizons (precise positions)','https://ssd.jpl.nasa.gov/horizons/'],['HYG star database (constellation check)','https://github.com/astronexus/HYG-Database'],['Google Fonts (Inter, JetBrains Mono, Space Grotesk)','https://fonts.google.com/']];
+(()=>{const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const L=document.querySelector('#aboutLinks'),C=document.querySelector('#aboutCredits');
+ if(L)L.innerHTML=[...ABOUT_PAGES.map(([t,h])=>`<li>${e(t)}: <a href="${e(h)}">${e(h)}</a></li>`),...ABOUT_LINKS.map(([t,h])=>`<li>${e(t)}: <a href="${e(h)}" target="_blank" rel="noopener noreferrer">${e(h)}</a></li>`)].join('');
+ if(C&&typeof FACT_IMAGES!=='undefined')C.innerHTML=Object.values(FACT_IMAGES).map(r=>`<li>${e(r.t)} — Image: ${e(r.c)} — <a href="${e(r.page)}" target="_blank" rel="noopener noreferrer">NASA page</a></li>`).join('')})();

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Lyrastria Saturn">
+<defs>
+<radialGradient id="sat" cx=".34" cy=".3" r=".85"><stop offset="0" stop-color="#fff1c9"/><stop offset=".45" stop-color="#e3b872"/><stop offset=".8" stop-color="#a8733a"/><stop offset="1" stop-color="#4a2e1a"/></radialGradient>
+<radialGradient id="limb" cx=".38" cy=".34" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#1a0d05" stop-opacity=".7"/></radialGradient>
+<linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#9c7a45"/><stop offset=".5" stop-color="#f3dca4"/><stop offset="1" stop-color="#b78f55"/></linearGradient>
+<clipPath id="ball"><circle r="15"/></clipPath>
+<clipPath id="top"><rect x="-40" y="-40" width="80" height="40"/></clipPath>
+<clipPath id="bot"><rect x="-40" y="0" width="80" height="40"/></clipPath>
+</defs>
+<g transform="translate(32 32) rotate(-22)">
+ <g clip-path="url(#top)">
+  <ellipse rx="29" ry="8.5" fill="none" stroke="url(#rg)" stroke-width="5.5" opacity=".9"/>
+  <ellipse rx="29" ry="8.5" fill="none" stroke="#2a1a0c" stroke-width=".9" opacity=".7"/>
+ </g>
+ <circle r="15" fill="url(#sat)"/>
+ <g clip-path="url(#ball)">
+  <g>
+   <g fill="none" stroke-linecap="round">
+    <path d="M-40 -9H40" stroke="#b9854a" stroke-width="2.4" opacity=".55"/>
+    <path d="M-40 -3.5H40" stroke="#fff0c0" stroke-width="2" opacity=".5"/>
+    <path d="M-40 1.5H40" stroke="#a8713a" stroke-width="3" opacity=".5"/>
+    <path d="M-40 7H40" stroke="#f6dca0" stroke-width="2" opacity=".45"/>
+    <path d="M-40 11.5H40" stroke="#8a5a2c" stroke-width="2.2" opacity=".5"/>
+   </g>
+   <g fill="#7c4c22" opacity=".55">
+    <ellipse cx="-24" cy="-5.5" rx="3.2" ry="1.4"/><ellipse cx="-4" cy="4.5" rx="2.6" ry="1.2"/><ellipse cx="16" cy="-1" rx="3" ry="1.3"/>
+    <ellipse cx="16" cy="9" rx="2" ry="1"/><ellipse cx="-24" cy="9.5" rx="2.4" ry="1.1"/>
+    <ellipse cx="36" cy="-5.5" rx="3.2" ry="1.4"/><ellipse cx="56" cy="4.5" rx="2.6" ry="1.2"/>
+   </g>
+   <animateTransform attributeName="transform" type="translate" from="0 0" to="-40 0" dur="9s" repeatCount="indefinite"/>
+  </g>
+ </g>
+ <circle r="15" fill="url(#limb)"/>
+ <g clip-path="url(#bot)">
+  <ellipse rx="29" ry="8.5" fill="none" stroke="url(#rg)" stroke-width="5.5"/>
+  <ellipse rx="29" ry="8.5" fill="none" stroke="#2a1a0c" stroke-width=".9" opacity=".7"/>
+  <ellipse rx="29" ry="8.5" fill="none" stroke="#fff6dc" stroke-width="1" opacity=".6" transform="scale(.97 .97)"/>
+ </g>
+</g>
+</svg>
